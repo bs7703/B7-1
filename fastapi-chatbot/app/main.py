@@ -1,0 +1,16 @@
+from fastapi import FastAPI
+
+from app.api.routers.health import router as health_router
+
+app = FastAPI(
+    title="FastAPI Chatbot",
+    version="0.1.1",
+    description="Team skeleton — API contracts are finalized in docs/api-contracts.",
+)
+
+app.include_router(health_router)
+
+
+@app.get("/")
+def root():
+    return {"success": True, "data": {"status": "team-skeleton"}, "error": None}
