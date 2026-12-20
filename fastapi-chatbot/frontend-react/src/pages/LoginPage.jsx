@@ -1,24 +1,64 @@
-import { Link } from 'react-router'
+import { Link, useNavigate } from "react-router";
+import { isMockAuth } from "../api/auth.js";
+import LoginForm from "../components/LoginForm.jsx";
+import useLoginForm from "../hooks/useLoginForm.js";
 
 export default function LoginPage() {
+  const navigate = useNavigate();
+
+  function handleLoginSuccess(user) {
+    navigate("/chat", {
+      replace: true,
+      state: isMockAuth ? { demoUser: user } : null,
+    });
+  }
+
+  const {
+    values,
+    errors,
+    requestError,
+    isSubmitting,
+    handleChange,
+    handleSubmit,
+  } = useLoginForm({ onSuccess: handleLoginSuccess });
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4">
-      <section className="w-full max-w-md rounded-2xl bg-white p-8 shadow-sm">
-        <h1 className="text-3xl font-bold text-slate-900">
+    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-10 text-slate-100 [color-scheme:dark]">
+      <section
+        aria-labelledby="login-title"
+        className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl shadow-black/30 sm:p-8"
+      >
+        <h1 id="login-title" className="text-3xl font-bold text-slate-50">
           로그인
         </h1>
 
-        <p className="mt-2 text-slate-600">
+        <p className="mt-2 text-slate-400">
           로그인하고 AI와 대화를 시작하세요.
         </p>
 
+        {isMockAuth && (
+          <p className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-sm text-amber-200">
+            데모 모드입니다. 실제 계정 대신 demo_user / DemoPass123!로 화면
+            동작을 확인하세요. 실제 로그인 세션은 생성되지 않습니다.
+          </p>
+        )}
+
+        <LoginForm
+          values={values}
+          errors={errors}
+          requestError={requestError}
+          isSubmitting={isSubmitting}
+          onChange={handleChange}
+          onSubmit={handleSubmit}
+        />
+
         <Link
           to="/register"
-          className="mt-6 inline-block font-medium text-blue-600 hover:underline"
+          className="mt-6 inline-block rounded-sm font-medium text-blue-400 hover:text-blue-300 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
         >
           회원가입으로 이동
         </Link>
       </section>
     </main>
-  )
+  );
 }
