@@ -1,7 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { request } from "../src/api/client.js";
-import { mockLogin } from "../src/api/mockAuth.js";
+import { mockLogin, mockRegister } from "../src/api/mockAuth.js";
+
+test("mock registration returns public data and rejects duplicate usernames", async () => {
+  const user = await mockRegister({ username: "new_register_user", password: "DemoPass123!" });
+  assert.equal(user.username, "new_register_user");
+  assert.ok(Number.isInteger(user.user_id) && user.user_id > 0);
+  assert.ok(Number.isFinite(Date.parse(user.created_at)));
+  assert.equal("password" in user, false);
+  await assert.rejects(mockRegister({ username: "new_register_user" }), { code: "USERNAME_EXISTS", status: 409 });
+  await assert.rejects(mockRegister({ username: "demo_user" }), { code: "USERNAME_EXISTS", status: 409 });
+});
 
 test("JSON login request sends cookie credentials and returns public user data", async (t) => {
   t.mock.method(globalThis, "fetch", async (path, options) => {

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { login } from "../api/auth.js";
 
-export default function useLoginForm({ onSuccess }) {
+export default function useLoginForm({ onSuccess, initialUsername = "" }) {
 
-  const [values, setValues] = useState({ username: "", password: "" });
+  const [values, setValues] = useState({ username: initialUsername, password: "" });
   const [errors, setErrors] = useState({});
   const [requestError, setRequestError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);

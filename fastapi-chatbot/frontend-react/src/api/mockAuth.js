@@ -1,5 +1,26 @@
 import { ApiError } from "./client.js";
 
+// 모의 가입 여부만 기억하며 비밀번호는 저장하지 않습니다.
+const registeredUsernames = new Set(["demo_user", "slow_user", "existing_user"]);
+let nextUserId = 2;
+
+export async function mockRegister({ username }) {
+  await new Promise((resolve) =>
+    setTimeout(resolve, username === "slow_register" ? 3000 : 800),
+  );
+
+  if (registeredUsernames.has(username)) {
+    throw new ApiError("이미 사용 중인 아이디입니다.", "USERNAME_EXISTS", 409);
+  }
+
+  registeredUsernames.add(username);
+  return {
+    user_id: nextUserId++,
+    username,
+    created_at: new Date().toISOString(),
+  };
+}
+
 // Public demo credentials only. Never use real account passwords here.
 export async function mockLogin({ username, password }) {
   

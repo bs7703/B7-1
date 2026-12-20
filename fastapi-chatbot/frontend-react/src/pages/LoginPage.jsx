@@ -1,10 +1,16 @@
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { isMockAuth } from "../api/auth.js";
 import LoginForm from "../components/LoginForm.jsx";
 import useLoginForm from "../hooks/useLoginForm.js";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const registrationComplete = state?.registrationComplete === true;
+  const initialUsername =
+    registrationComplete && typeof state.registeredUsername === "string"
+      ? state.registeredUsername
+      : "";
 
   function handleLoginSuccess(user) {
     navigate("/chat", {
@@ -20,7 +26,7 @@ export default function LoginPage() {
     isSubmitting,
     handleChange,
     handleSubmit,
-  } = useLoginForm({ onSuccess: handleLoginSuccess });
+  } = useLoginForm({ onSuccess: handleLoginSuccess, initialUsername });
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-10 text-slate-100 [color-scheme:dark]">
@@ -35,6 +41,17 @@ export default function LoginPage() {
         <p className="mt-2 text-slate-400">
           로그인하고 AI와 대화를 시작하세요.
         </p>
+
+        {registrationComplete && (
+          <p
+            role="status"
+            className="mt-4 rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3 text-sm text-emerald-200"
+          >
+            {isMockAuth
+              ? "모의 회원가입이 완료되었습니다. 실제 계정은 생성되지 않았으며, 방금 가입한 아이디로는 로그인할 수 없습니다."
+              : "회원가입이 완료되었습니다. 로그인해 주세요."}
+          </p>
+        )}
 
         {isMockAuth && (
           <p className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-sm text-amber-200">

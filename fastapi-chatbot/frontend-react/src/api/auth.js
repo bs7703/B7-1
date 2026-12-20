@@ -4,6 +4,17 @@ import { ApiError, request } from "./client.js";
 export const isMockAuth =
   import.meta.env.DEV && import.meta.env.VITE_USE_MOCK_AUTH === "true";
 
+export async function register({ username, password }) {
+  if (!isMockAuth) {
+    throw new ApiError(
+      "현재 회원가입은 개발 환경의 모의 모드에서만 사용할 수 있습니다.",
+      "MOCK_AUTH_DISABLED",
+    );
+  }
+
+  return (await import("./mockAuth.js")).mockRegister({ username, password });
+}
+
 export async function login(credentials) {
   const user = isMockAuth
     ? await (await import("./mockAuth.js")).mockLogin(credentials)
