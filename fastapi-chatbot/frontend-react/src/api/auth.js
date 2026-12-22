@@ -1,5 +1,6 @@
 import { ApiError, request } from "./client.js";
 import { clearMockSession, readMockSession, saveMockSession } from "./mockSession.js";
+import { isRegisteredUser, isRegisterSuccess } from "./registerResponse.js";
 
 // Mock responses require an explicit development setting; production uses the server.
 export const isMockAuth =
@@ -59,14 +60,23 @@ export async function logout() {
 }
 
 export async function register({ username, password }) {
-  if (!isMockAuth) {
+  const credentials = { username, password };
+  const user = isMockAuth
+    ? await (await import("./mockAuth.js")).mockRegister(credentials)
+    : await request("/api/auth/register", {
+        method: "POST",
+        body: credentials,
+        expectedStatus: 201,
+        validateResponse: isRegisterSuccess,
+      });
+
+  if (!isRegisteredUser(user)) {
     throw new ApiError(
-      "현재 회원가입은 개발 환경의 모의 모드에서만 사용할 수 있습니다.",
-      "MOCK_AUTH_DISABLED",
+      "회원가입 응답을 확인할 수 없습니다. 가입 결과를 확인한 뒤 다시 시도해 주세요.",
+      "INVALID_RESPONSE",
     );
   }
-
-  return (await import("./mockAuth.js")).mockRegister({ username, password });
+  return user;
 }
 
 export async function login(credentials) {

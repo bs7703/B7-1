@@ -52,6 +52,12 @@ export default function LoginPage() {
           </p>
         )}
 
+        {state?.sessionExpired && (
+          <p role="status" className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-sm text-amber-200">
+            로그인 상태를 확인할 수 없습니다. 다시 로그인해 주세요.
+          </p>
+        )}
+
         {isMockAuth && (
           <p className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-sm text-amber-200">
             데모 모드입니다. 실제 계정 대신 demo_user / DemoPass123!로 화면

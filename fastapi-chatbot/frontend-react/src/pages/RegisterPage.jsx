@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router";
 import RegisterForm from "../components/RegisterForm.jsx";
 import useRegisterForm from "../hooks/useRegisterForm.js";
+import { isMockAuth } from "../api/auth.js";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -42,6 +43,7 @@ export default function RegisterPage() {
           requestError={requestError}
           isSubmitting={isSubmitting}
           isPasswordMatch={isPasswordMatch}
+          isMock={isMockAuth}
           onChange={handleChange}
           onConfirmBlur={handleConfirmBlur}
           onSubmit={handleSubmit}

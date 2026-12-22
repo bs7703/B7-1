@@ -1,6 +1,6 @@
 # 프론트엔드 테스트 가이드
 
-백엔드 없이 로그인과 회원가입 화면을 확인하기 위한 안내입니다. 공개 데모 비밀번호 `DemoPass123!`을 사용합니다.
+로그인·회원가입·채팅의 모의 테스트와 실제 서버 연결을 확인하기 위한 안내입니다. 공개 데모 비밀번호 `DemoPass123!`을 사용합니다.
 
 ## 문서 안내
 
@@ -9,6 +9,7 @@
 | [로그인 테스트](login-testing.md) | 성공·실패 계정, 입력값 검증, 로딩과 화면 이동 |
 | [회원가입 테스트](register-testing.md) | 비밀번호 확인 안내, 중복 아이디, 가입 후 로그인 이동 |
 | [로그인 유지·접근 제한 테스트](session-testing.md) | 새로고침 복원, `/chat` 보호, 로그아웃, 실제 세션 확인 |
+| [채팅 테스트](chat-testing.md) | 모의·실제 분기, 2000자 제한, 오류·재전송·취소 |
 
 ## 개발 서버 실행
 
@@ -19,6 +20,7 @@
 
    ```env
    VITE_USE_MOCK_AUTH=true
+   VITE_USE_MOCK_CHAT=true
    ```
 
 3. 개발 서버를 실행합니다.
@@ -37,10 +39,10 @@
 | 실행 환경 | 로그인 | 회원가입 |
 | --- | --- | --- |
 | `npm run dev` + `VITE_USE_MOCK_AUTH=true` | 모의 로그인 | 모의 가입 |
-| `npm run dev` + 설정 없음 또는 `true` 이외의 값 | 실제 로그인 API 요청 | 모의 모드에서만 사용 가능하다는 오류 |
-| `npm run build` 후 `npm run preview` | 실제 로그인 API 요청 | 모의 모드에서만 사용 가능하다는 오류 |
+| `npm run dev` + 설정 없음 또는 `true` 이외의 값 | 실제 로그인 API 요청 | 실제 회원가입 API 요청 |
+| `npm run build` 후 `npm run preview` | 실제 로그인 API 요청 | 실제 회원가입 API 요청 |
 
-회원가입의 실제 API는 아직 연결되지 않았습니다. 로그인도 실제 서버 응답을 확인하려면 백엔드와 `/api` 연결 설정이 필요합니다.
+로그인과 회원가입 모두 실제 요청 분기가 구현되어 있습니다. 실제 서버 응답을 확인하려면 백엔드 API 구현과 `/api` 연결 설정이 필요합니다.
 
 ## 자동 검사
 
@@ -50,6 +52,9 @@ npm run build
 node tests/auth.test.js
 node tests/session.test.js
 node tests/mock-session.test.js
+node tests/register.test.js
+node tests/chat.test.js
+node tests/mock-chat.test.js
 ```
 
 | 명령 | 검사 범위 |
@@ -59,6 +64,9 @@ node tests/mock-session.test.js
 | `node tests/auth.test.js` | 공통 HTTP 처리, 모의 로그인, 모의 가입 성공·중복 처리 |
 | `node tests/session.test.js` | 모의 저장소, 실제 세션 요청 규격, 미인증 접근 제한, 오류 재시도, 로그아웃 후 뒤로가기 |
 | `node tests/mock-session.test.js` | Vite 개발 모드에서 모의 로그인 저장·복원·로그아웃·접근 제한 통합 검사 |
+| `node tests/register.test.js` | 실제 가입 요청 필드, HTTP 201, 응답 스키마, 오류 처리 검사 |
+| `node tests/chat.test.js` | 실제 채팅 요청·응답 계약, 입력 제한, 오류·타임아웃·취소 검사 |
+| `node tests/mock-chat.test.js` | 인증과 독립적인 모의 채팅 분기, 모의 오류·취소·타임아웃 검사 |
 
 자동 테스트는 실제 백엔드를 호출하지 않습니다. 입력 검증, 버튼, 포커스, 화면 이동, 모바일 배치는 각 문서의 브라우저 체크리스트로 별도 확인합니다.
 
@@ -69,5 +77,5 @@ node tests/mock-session.test.js
 - 모의 로그인과 가입은 실제 계정이나 인증 쿠키를 만들지 않습니다.
 - 모의 로그인 사용자 정보는 `sessionStorage`에 저장되어 같은 탭의 새로고침 후에도 유지됩니다. 비밀번호나 토큰은 저장하지 않습니다. 로그아웃하면 삭제됩니다.
 - `/chat`은 라우트의 `loader`에서 사용자 확인을 마친 후 표시합니다. 실제 환경에서는 저장소 대신 `/api/auth/me`로 서버 세션을 확인합니다.
-- 채팅은 사용자 메시지와 모의 답변까지 구현되어 있습니다. 실제 AI 연결은 아직 없으며, 프론트 접근 제한과 별도로 서버 API에서도 인증을 검사해야 합니다.
+- 채팅도 모의·실제 요청 분기가 있습니다. `VITE_USE_MOCK_CHAT`으로 별도 선택하며 운영 빌드는 실제 API를 사용합니다. 프론트 접근 제한과 별도로 서버 API에서도 인증을 검사해야 합니다.
 - 개발 중 코드를 수정하면 모듈이 다시 로드되어 테스트 상태가 달라질 수 있습니다. 재현이 필요하면 새로고침 후 같은 순서로 진행합니다.

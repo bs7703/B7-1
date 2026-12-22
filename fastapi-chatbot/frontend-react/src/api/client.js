@@ -9,14 +9,25 @@ export class ApiError extends Error {
 
 export async function request(
   path,
-  { body, timeoutMs = 10000, ...options } = {},
+  { body, timeoutMs = 10000, expectedStatus, validateResponse, signal, ...options } = {},
 ) {
 
   const controller = new AbortController();
 
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  let abortCode;
+  function abort(code) {
+    if (!controller.signal.aborted) {
+      abortCode = code;
+      controller.abort();
+    }
+  }
+  const handleAbort = () => abort("REQUEST_ABORTED");
+  if (signal?.aborted) handleAbort();
+  else signal?.addEventListener("abort", handleAbort, { once: true });
+  const timeout = setTimeout(() => abort("REQUEST_TIMEOUT"), timeoutMs);
 
   try {
+    if (controller.signal.aborted) throw controller.signal.reason;
     const response = await fetch(path, {
       ...options,
 
@@ -50,6 +61,8 @@ export async function request(
 
     }
 
+    if (controller.signal.aborted) throw controller.signal.reason;
+
     if (!response.ok || payload?.success !== true) {
 
       throw new ApiError(
@@ -61,18 +74,31 @@ export async function request(
 
     }
 
+    if (
+      (expectedStatus !== undefined && response.status !== expectedStatus) ||
+      (validateResponse && !validateResponse(payload))
+    ) {
+      throw new ApiError(
+        "서버 응답 형식이 올바르지 않습니다. 처리 결과를 확인한 뒤 다시 시도해 주세요.",
+        "INVALID_RESPONSE",
+        response.status,
+      );
+    }
+
     return payload.data;
 
   } catch (error) {
 
-    if (error instanceof ApiError) throw error;
-
     if (controller.signal.aborted) {
       throw new ApiError(
-        "요청 시간이 초과되었습니다. 다시 시도해 주세요.",
-        "REQUEST_TIMEOUT",
+        abortCode === "REQUEST_ABORTED"
+          ? "요청을 취소했습니다."
+          : "요청 시간이 초과되었습니다. 다시 시도해 주세요.",
+        abortCode,
       );
     }
+
+    if (error instanceof ApiError) throw error;
 
     throw new ApiError(
       "서버에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도해 주세요.",
@@ -81,5 +107,6 @@ export async function request(
 
   } finally {
     clearTimeout(timeout);
+    signal?.removeEventListener("abort", handleAbort);
   }
 }

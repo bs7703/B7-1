@@ -20,7 +20,11 @@ export default function AuthError() {
         >
           {isRetrying ? "확인 중…" : "다시 확인"}
         </button>
-        <Link to="/login" replace className="ml-4 text-blue-400 hover:underline">
+        <Link
+          to="/login"
+          replace
+          className="ml-4 text-blue-400 hover:underline"
+        >
           로그인으로 이동
         </Link>
       </section>

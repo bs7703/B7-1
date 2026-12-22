@@ -12,6 +12,7 @@ export default function RegisterForm({
   requestError,
   isSubmitting,
   isPasswordMatch,
+  isMock,
   onChange,
   onConfirmBlur,
   onSubmit,
@@ -164,8 +165,9 @@ export default function RegisterForm({
         {isSubmitting ? "가입 처리 중…" : "회원가입"}
       </button>
       <p id="register-form-hint" className="text-sm leading-6 text-slate-400">
-        현재는 모의 가입만 지원합니다. 실제 계정과 로그인 세션은 생성되지
-        않습니다.
+        {isMock
+          ? "모의 가입입니다. 실제 계정과 로그인 세션은 생성되지 않습니다."
+          : "회원가입을 완료한 뒤 로그인해 주세요."}
       </p>
       <p role="status" className="text-sm text-blue-300">
         {isSubmitting ? "회원가입 요청을 처리하고 있습니다." : ""}

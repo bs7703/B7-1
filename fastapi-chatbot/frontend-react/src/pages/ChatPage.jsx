@@ -5,31 +5,7 @@ import ChatInput from "../components/ChatInput.jsx";
 import MessageList from "../components/MessageList.jsx";
 import useChat from "../hooks/useChat.js";
 import useLogout from "../hooks/useLogout.js";
-
-// 화면 구성을 확인하기 위한 예시 대화입니다.
-const sampleMessages = [
-  {
-    id: "sample-1",
-    role: "assistant",
-    content: "안녕하세요! 무엇이 궁금하신가요? 함께 이야기해 봐요.",
-  },
-  {
-    id: "sample-2",
-    role: "user",
-    content: "React로 채팅 화면을 만들고 있어요. 어떻게 구성하면 좋을까요?",
-  },
-  {
-    id: "sample-3",
-    role: "assistant",
-    content:
-      "상단에는 제목을, 가운데에는 메시지 목록을, 하단에는 입력창을 배치해 보세요.\n\n사용자와 AI의 메시지를 좌우로 나누면 대화 흐름을 쉽게 읽을 수 있어요.",
-  },
-  {
-    id: "sample-4",
-    role: "user",
-    content: "좋아요! 우선 화면부터 완성해 볼게요.",
-  },
-];
+import { isMockChat } from "../api/chat.js";
 
 export default function ChatPage() {
 
@@ -39,8 +15,12 @@ export default function ChatPage() {
     onSuccess: () => navigate("/login", { replace: true, state: null }),
   });
 
-  const { messages, draft, setDraft, sendMessage, isReplying } =
-    useChat(sampleMessages);
+  const {
+    messages, draft, setDraft, sendMessage, isReplying,
+    validationError, requestError, failedRequest, retryMessage, cancelReply,
+  } = useChat({
+    onUnauthorized: () => navigate("/login", { replace: true, state: { sessionExpired: true } }),
+  });
     
   const messageAreaRef = useRef(null);
 
@@ -70,7 +50,7 @@ export default function ChatPage() {
             </div>
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => { cancelReply(); void handleLogout(); }}
               disabled={isLoggingOut}
               className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-blue-400 transition hover:border-blue-400 hover:text-blue-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 disabled:cursor-wait disabled:opacity-60"
             >
@@ -100,8 +80,9 @@ export default function ChatPage() {
           className="relative min-h-0 flex-1 overflow-y-auto p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-400 sm:p-6"
         >
           <p className="mb-6 text-center text-xs text-slate-400">
-            메시지를 보내면 약 1.2초 후 모의 답변이 표시됩니다. 대화는
-            새로고침하면 초기화됩니다.
+            {isMockChat
+              ? "모의 채팅입니다. 약 1.2초 후 정해진 답변이 표시되며 실제 AI와 연결되지 않습니다."
+              : "최근 성공 대화는 서버에서 문맥으로 이어집니다. 화면의 메시지는 새로고침하면 초기화됩니다."}
           </p>
           <MessageList messages={messages} />
           <p
@@ -110,6 +91,18 @@ export default function ChatPage() {
           >
             {isReplying ? "AI가 답변을 작성하고 있습니다…" : ""}
           </p>
+          {isReplying && (
+            <button type="button" onClick={cancelReply} className="mt-3 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-400">
+              요청 취소
+            </button>
+          )}
+          {requestError && (
+            <div className="mt-4 rounded-xl border border-rose-400/20 bg-rose-400/10 p-4 text-sm text-rose-200">
+              <p role="alert">{requestError.message}</p>
+              {requestError.uncertain && <p className="mt-2">서버에서는 이미 처리되었을 수 있습니다. 다시 전송하면 중복 저장될 수 있습니다.</p>}
+              {failedRequest && <button type="button" onClick={retryMessage} disabled={isReplying || isLoggingOut} className="mt-3 rounded-lg border border-rose-300/40 px-3 py-2 focus-visible:outline-2 focus-visible:outline-rose-300 disabled:opacity-60">같은 질문 다시 전송</button>}
+            </div>
+          )}
         </section>
 
         <ChatInput
@@ -117,6 +110,8 @@ export default function ChatPage() {
           onChange={setDraft}
           onSend={sendMessage}
           isReplying={isReplying}
+          validationError={validationError}
+          disabled={isLoggingOut}
         />
       </section>
     </main>
