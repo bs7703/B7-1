@@ -8,18 +8,22 @@ function passwordConfirmError({ password, passwordConfirm }) {
 }
 
 export default function useRegisterForm({ onSuccess }) {
+
   const [values, setValues] = useState({
     username: "",
     password: "",
     passwordConfirm: "",
   });
+
   const [errors, setErrors] = useState({});
   const [requestError, setRequestError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmTouched, setConfirmTouched] = useState(false);
+
   const isPasswordMatch =
     Boolean(values.passwordConfirm) &&
     values.password === values.passwordConfirm;
+
   const submittingRef = useRef(false);
   const activeRef = useRef(false);
   const focusUsernameRef = useRef(null);
@@ -57,6 +61,7 @@ export default function useRegisterForm({ onSuccess }) {
     setRequestError("");
   }
 
+
   function handleConfirmBlur() {
     if (submittingRef.current) return;
     setConfirmTouched(true);
@@ -66,10 +71,15 @@ export default function useRegisterForm({ onSuccess }) {
     }));
   }
 
+
   async function handleSubmit(event) {
+
     event.preventDefault();
+
     if (submittingRef.current) return;
+
     const form = event.currentTarget;
+
     const nextErrors = {};
 
     if (!values.username) {
@@ -79,6 +89,7 @@ export default function useRegisterForm({ onSuccess }) {
         "아이디는 영문, 숫자, 밑줄(_)로 3~30자 입력해 주세요.";
     }
 
+    
     const passwordLength = Array.from(values.password).length;
     if (!values.password) {
       nextErrors.password = "비밀번호를 입력해 주세요.";
@@ -103,29 +114,37 @@ export default function useRegisterForm({ onSuccess }) {
     setIsSubmitting(true);
 
     try {
+
       const user = await register({
         username: values.username,
         password: values.password,
       });
+
       if (!activeRef.current) return;
+
       setValues((current) => ({
         ...current,
         password: "",
         passwordConfirm: "",
       }));
+
       setConfirmTouched(false);
+      
       onSuccess(user);
+
     } catch (error) {
+
       if (!activeRef.current) return;
+
       if (error.code === "USERNAME_EXISTS") {
         setErrors({ username: error.message });
-        // 비활성화가 해제되는 다음 렌더링 이후 포커스를 이동합니다.
         focusUsernameRef.current = form;
       } else {
         setRequestError(
           error.message || "회원가입에 실패했습니다. 다시 시도해 주세요.",
         );
       }
+
     } finally {
       submittingRef.current = false;
       if (activeRef.current) setIsSubmitting(false);

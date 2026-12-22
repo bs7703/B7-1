@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
-import { Link, useLocation } from "react-router";
+import { useLoaderData, useNavigate } from "react-router";
 import { isMockAuth } from "../api/auth.js";
 import ChatInput from "../components/ChatInput.jsx";
 import MessageList from "../components/MessageList.jsx";
 import useChat from "../hooks/useChat.js";
+import useLogout from "../hooks/useLogout.js";
 
 // 화면 구성을 확인하기 위한 예시 대화입니다.
 const sampleMessages = [
@@ -32,9 +33,11 @@ const sampleMessages = [
 
 export default function ChatPage() {
 
-  const { state } = useLocation();
-
-  const demoUser = isMockAuth ? state?.demoUser : null;
+  const user = useLoaderData();
+  const navigate = useNavigate();
+  const { handleLogout, isLoggingOut, logoutError } = useLogout({
+    onSuccess: () => navigate("/login", { replace: true, state: null }),
+  });
 
   const { messages, draft, setDraft, sendMessage, isReplying } =
     useChat(sampleMessages);
@@ -65,23 +68,27 @@ export default function ChatPage() {
                 궁금한 것을 묻고 대화를 이어가세요.
               </p>
             </div>
-            <Link
-              to="/login"
-              replace
-              state={null}
-              className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-blue-400 transition hover:border-blue-400 hover:text-blue-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-blue-400 transition hover:border-blue-400 hover:text-blue-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 disabled:cursor-wait disabled:opacity-60"
             >
-              로그인 화면으로 돌아가기
-            </Link>
+              {isLoggingOut ? "로그아웃 중…" : "로그아웃"}
+            </button>
           </div>
-          {demoUser && (
+          <p className="mt-3 text-sm text-slate-400">{user.username}님과의 대화</p>
+          {isMockAuth && (
             <p
               role="status"
               className="mt-4 break-words rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-sm text-amber-200"
             >
-              {demoUser.username}님의 모의 로그인에 성공했습니다. 실제 인증
+              {user.username}님의 모의 로그인에 성공했습니다. 실제 인증
               세션은 생성되지 않았습니다.
             </p>
+          )}
+          {logoutError && (
+            <p role="alert" className="mt-3 text-sm text-rose-300">{logoutError}</p>
           )}
         </header>
 

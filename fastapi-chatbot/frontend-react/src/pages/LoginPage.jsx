@@ -12,10 +12,9 @@ export default function LoginPage() {
       ? state.registeredUsername
       : "";
 
-  function handleLoginSuccess(user) {
+  function handleLoginSuccess() {
     navigate("/chat", {
       replace: true,
-      state: isMockAuth ? { demoUser: user } : null,
     });
   }
 
@@ -56,7 +55,7 @@ export default function LoginPage() {
         {isMockAuth && (
           <p className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-sm text-amber-200">
             데모 모드입니다. 실제 계정 대신 demo_user / DemoPass123!로 화면
-            동작을 확인하세요. 실제 로그인 세션은 생성되지 않습니다.
+            동작을 확인하세요. 로그인 정보는 이 탭에서 유지되며 실제 서버 세션은 생성되지 않습니다.
           </p>
         )}
 

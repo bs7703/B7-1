@@ -2,6 +2,9 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import ChatPage from './pages/ChatPage.jsx'
+import chatLoader from './loaders/chatLoader.js'
+import AuthLoading from './components/AuthLoading.jsx'
+import AuthError from './components/AuthError.jsx'
 
 export const router = createBrowserRouter([
   {
@@ -18,6 +21,9 @@ export const router = createBrowserRouter([
   },
   {
     path: '/chat',
+    loader: chatLoader,
+    HydrateFallback: AuthLoading,
+    ErrorBoundary: AuthError,
     Component: ChatPage,
   },
   {
