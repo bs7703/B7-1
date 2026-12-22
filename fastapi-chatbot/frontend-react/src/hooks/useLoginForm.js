@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { login } from "../api/auth.js";
 
 export default function useLoginForm({ onSuccess, initialUsername = "" }) {
-
-  const [values, setValues] = useState({ username: initialUsername, password: "" });
+  const [values, setValues] = useState({
+    username: initialUsername,
+    password: "",
+  });
   const [errors, setErrors] = useState({});
   const [requestError, setRequestError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -26,7 +28,6 @@ export default function useLoginForm({ onSuccess, initialUsername = "" }) {
   }
 
   async function handleSubmit(event) {
-
     event.preventDefault();
 
     if (submittingRef.current) return;
@@ -63,24 +64,18 @@ export default function useLoginForm({ onSuccess, initialUsername = "" }) {
     setIsSubmitting(true);
 
     try {
-
       const user = await login(values);
       if (!activeRef.current) return;
       setValues((current) => ({ ...current, password: "" }));
       onSuccess(user);
-
     } catch (error) {
-
       if (!activeRef.current) return;
       setRequestError(
         error.message || "로그인에 실패했습니다. 다시 시도해 주세요.",
       );
-
     } finally {
-
       submittingRef.current = false;
       if (activeRef.current) setIsSubmitting(false);
-      
     }
   }
 

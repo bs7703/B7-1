@@ -12,8 +12,6 @@ export default function ChatInput({ value, onChange, onSend, isReplying }) {
   }
 
   function handleKeyDown(event) {
-    // 한글 조합을 확정하는 Enter는 전송으로 처리하지 않습니다.
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
 
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
@@ -44,7 +42,11 @@ export default function ChatInput({ value, onChange, onSend, isReplying }) {
           onKeyDown={handleKeyDown}
           rows={2}
           aria-describedby="chat-input-hint"
-          placeholder={isReplying ? "AI가 답변을 작성하고 있어요…" : "메시지를 입력해 주세요"}
+          placeholder={
+            isReplying
+              ? "AI가 답변을 작성하고 있어요…"
+              : "메시지를 입력해 주세요"
+          }
           className="block min-w-0 flex-1 resize-none rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-base leading-6 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20"
         />
         <button
@@ -57,7 +59,8 @@ export default function ChatInput({ value, onChange, onSend, isReplying }) {
         </button>
       </div>
       <p id="chat-input-hint" className="mt-2 text-xs leading-5 text-slate-400">
-        Enter로 전송 · Shift+Enter로 줄바꿈. 모의 응답이며 실제 AI와 연결되지 않습니다.
+        Enter로 전송 · Shift+Enter로 줄바꿈. 모의 응답이며 실제 AI와 연결되지
+        않습니다.
       </p>
     </form>
   );

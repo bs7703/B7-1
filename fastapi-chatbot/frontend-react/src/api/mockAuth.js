@@ -1,7 +1,11 @@
 import { ApiError } from "./client.js";
 
 // 모의 가입 여부만 기억하며 비밀번호는 저장하지 않습니다.
-const registeredUsernames = new Set(["demo_user", "slow_user", "existing_user"]);
+const registeredUsernames = new Set([
+  "demo_user",
+  "slow_user",
+  "existing_user",
+]);
 let nextUserId = 2;
 
 export async function mockRegister({ username }) {
@@ -23,7 +27,6 @@ export async function mockRegister({ username }) {
 
 // Public demo credentials only. Never use real account passwords here.
 export async function mockLogin({ username, password }) {
-  
   await new Promise((resolve) =>
     setTimeout(resolve, username === "slow_user" ? 3000 : 800),
   );
@@ -44,7 +47,6 @@ export async function mockLogin({ username, password }) {
       "요청 시간이 초과되었습니다. 다시 시도해 주세요.",
       "REQUEST_TIMEOUT",
     );
-
   }
 
   if (

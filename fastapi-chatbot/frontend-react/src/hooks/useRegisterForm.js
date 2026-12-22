@@ -18,7 +18,8 @@ export default function useRegisterForm({ onSuccess }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmTouched, setConfirmTouched] = useState(false);
   const isPasswordMatch =
-    Boolean(values.passwordConfirm) && values.password === values.passwordConfirm;
+    Boolean(values.passwordConfirm) &&
+    values.password === values.passwordConfirm;
   const submittingRef = useRef(false);
   const activeRef = useRef(false);
   const focusUsernameRef = useRef(null);
@@ -46,7 +47,11 @@ export default function useRegisterForm({ onSuccess }) {
       ...current,
       [name]: "",
       ...(name === "password" || name === "passwordConfirm"
-        ? { passwordConfirm: confirmTouched ? passwordConfirmError(nextValues) : "" }
+        ? {
+            passwordConfirm: confirmTouched
+              ? passwordConfirmError(nextValues)
+              : "",
+          }
         : {}),
     }));
     setRequestError("");
@@ -98,9 +103,16 @@ export default function useRegisterForm({ onSuccess }) {
     setIsSubmitting(true);
 
     try {
-      const user = await register({ username: values.username, password: values.password });
+      const user = await register({
+        username: values.username,
+        password: values.password,
+      });
       if (!activeRef.current) return;
-      setValues((current) => ({ ...current, password: "", passwordConfirm: "" }));
+      setValues((current) => ({
+        ...current,
+        password: "",
+        passwordConfirm: "",
+      }));
       setConfirmTouched(false);
       onSuccess(user);
     } catch (error) {
@@ -110,7 +122,9 @@ export default function useRegisterForm({ onSuccess }) {
         // 비활성화가 해제되는 다음 렌더링 이후 포커스를 이동합니다.
         focusUsernameRef.current = form;
       } else {
-        setRequestError(error.message || "회원가입에 실패했습니다. 다시 시도해 주세요.");
+        setRequestError(
+          error.message || "회원가입에 실패했습니다. 다시 시도해 주세요.",
+        );
       }
     } finally {
       submittingRef.current = false;

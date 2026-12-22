@@ -31,9 +31,14 @@ const sampleMessages = [
 ];
 
 export default function ChatPage() {
+
   const { state } = useLocation();
+
   const demoUser = isMockAuth ? state?.demoUser : null;
-  const { messages, draft, setDraft, sendMessage, isReplying } = useChat(sampleMessages);
+
+  const { messages, draft, setDraft, sendMessage, isReplying } =
+    useChat(sampleMessages);
+    
   const messageAreaRef = useRef(null);
 
   useEffect(() => {
@@ -74,8 +79,8 @@ export default function ChatPage() {
               role="status"
               className="mt-4 break-words rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-sm text-amber-200"
             >
-              {demoUser.username}님의 모의 로그인에 성공했습니다. 실제 인증 세션은
-              생성되지 않았습니다.
+              {demoUser.username}님의 모의 로그인에 성공했습니다. 실제 인증
+              세션은 생성되지 않았습니다.
             </p>
           )}
         </header>
@@ -88,7 +93,8 @@ export default function ChatPage() {
           className="relative min-h-0 flex-1 overflow-y-auto p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-400 sm:p-6"
         >
           <p className="mb-6 text-center text-xs text-slate-400">
-            메시지를 보내면 약 1.2초 후 모의 답변이 표시됩니다. 대화는 새로고침하면 초기화됩니다.
+            메시지를 보내면 약 1.2초 후 모의 답변이 표시됩니다. 대화는
+            새로고침하면 초기화됩니다.
           </p>
           <MessageList messages={messages} />
           <p

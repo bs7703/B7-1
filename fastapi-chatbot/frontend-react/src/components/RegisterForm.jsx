@@ -42,7 +42,11 @@ export default function RegisterForm({
           value={values.username}
           onChange={onChange}
           aria-invalid={Boolean(errors.username)}
-          aria-describedby={errors.username ? "register-username-hint register-username-error" : "register-username-hint"}
+          aria-describedby={
+            errors.username
+              ? "register-username-hint register-username-error"
+              : "register-username-hint"
+          }
           className={inputClassName(Boolean(errors.username))}
           placeholder="사용할 아이디를 입력해 주세요"
         />
@@ -50,7 +54,11 @@ export default function RegisterForm({
           영문, 숫자, 밑줄(_) 3~30자 · 대소문자 구분
         </p>
         {errors.username && (
-          <p id="register-username-error" role="alert" className="mt-2 text-sm text-rose-400">
+          <p
+            id="register-username-error"
+            role="alert"
+            className="mt-2 text-sm text-rose-400"
+          >
             {errors.username}
           </p>
         )}
@@ -73,7 +81,11 @@ export default function RegisterForm({
           value={values.password}
           onChange={onChange}
           aria-invalid={Boolean(errors.password)}
-          aria-describedby={errors.password ? "register-password-hint register-password-error" : "register-password-hint"}
+          aria-describedby={
+            errors.password
+              ? "register-password-hint register-password-error"
+              : "register-password-hint"
+          }
           className={inputClassName(Boolean(errors.password))}
           placeholder="비밀번호를 입력해 주세요"
         />
@@ -81,7 +93,11 @@ export default function RegisterForm({
           8~128자
         </p>
         {errors.password && (
-          <p id="register-password-error" role="alert" className="mt-2 text-sm text-rose-400">
+          <p
+            id="register-password-error"
+            role="alert"
+            className="mt-2 text-sm text-rose-400"
+          >
             {errors.password}
           </p>
         )}
@@ -122,7 +138,11 @@ export default function RegisterForm({
           위에서 입력한 비밀번호를 한 번 더 입력해 주세요.
         </p>
         {errors.passwordConfirm && (
-          <p id="register-password-confirm-error" role="alert" className="mt-2 text-sm text-rose-400">
+          <p
+            id="register-password-confirm-error"
+            role="alert"
+            className="mt-2 text-sm text-rose-400"
+          >
             {errors.passwordConfirm}
           </p>
         )}
@@ -144,13 +164,17 @@ export default function RegisterForm({
         {isSubmitting ? "가입 처리 중…" : "회원가입"}
       </button>
       <p id="register-form-hint" className="text-sm leading-6 text-slate-400">
-        현재는 모의 가입만 지원합니다. 실제 계정과 로그인 세션은 생성되지 않습니다.
+        현재는 모의 가입만 지원합니다. 실제 계정과 로그인 세션은 생성되지
+        않습니다.
       </p>
       <p role="status" className="text-sm text-blue-300">
         {isSubmitting ? "회원가입 요청을 처리하고 있습니다." : ""}
       </p>
       {requestError && (
-        <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-sm text-rose-300">
+        <p
+          role="alert"
+          className="rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-sm text-rose-300"
+        >
           {requestError}
         </p>
       )}

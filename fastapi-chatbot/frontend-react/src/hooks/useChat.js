@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 
 export default function useChat(initialMessages = []) {
+
   const [messages, setMessages] = useState(initialMessages);
+
   const [draft, setDraft] = useState("");
+  
   const [isReplying, setIsReplying] = useState(false);
+
   const replyTimerRef = useRef(null);
 
   useEffect(() => {
@@ -14,6 +18,7 @@ export default function useChat(initialMessages = []) {
     };
   }, []);
 
+  
   function sendMessage() {
     const content = draft.trim();
     if (!content || replyTimerRef.current !== null) return;
