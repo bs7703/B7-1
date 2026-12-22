@@ -5,13 +5,16 @@ from app.api.deps import (
     get_current_user,
     get_session_repository,
     get_user_repository,
+    verify_origin,
 )
 from app.core.config import settings
 from app.schemas.auth import LoginRequest, RegisteredUser, RegisterRequest, User
 from app.schemas.common import SuccessResponse
 from app.services import auth_service
 
-router = APIRouter(prefix="/api/auth", tags=["auth"])
+router = APIRouter(
+    prefix="/api/auth", tags=["auth"], dependencies=[Depends(verify_origin)]
+)
 
 
 def _cookie_options() -> dict:
