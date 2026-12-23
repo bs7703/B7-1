@@ -1,0 +1,33 @@
+1. ChatPage의 messsageAreaRef + useEffect
+    => 메시지 목록이 들어 있는 실제 HTML 요소에 접근하기 위한 ref
+    => 자동 스크롤에 사용합니다.
+    => 처음에는 빈 ref -> const messageAreaRef = useRef(null);
+    => JSX에서 메시지 영역에 연결합니다.
+    => <section ref = {messageAreaRef}...
+    => ref를 연결하면 react가 section dom 요소를 .current에 넣어줍니다.
+
+    => 연결된 요소의 스크롤 위치를 조절합니다.
+    => useEffect(()=>{}, [messages, isReplying])
+    => 브라우저는 HTML 요소의 scrollTop 값을 바꾸면 실제 스크롤 위치도 바꿉니다.
+    => 스크롤 할 영역 get -> const messageArea = messageAreaRef.current;
+    => clientHeight : 현재 보이는 영역 높이
+    => scrollHeight : 숨겨진 부분까지 포함한 콘텐츠 높이
+    => scrollTop : 값을 넣으면 브라우저가 실제 스크롤을 움직이는 속성
+        -> scrollTop은 콘텐츠 전체 높이만큼 내려가라고 하면 맨 아래에 도달합니다.
+
+
+2. 메시지 배열이 말풍선으로 바뀌는 과정
+    2-1. map을 사용하고 메시지 객체 하나를 JSX 요소 하나로 변환합니다.
+    2-2. 사용자 메시지인지에 따라 위치와 색상을 다르게 지정합니다.
+        => isUser ? ...
+
+
+3. 모의 응답과 중복 전송 방지
+    3-1. 사용자 메시지를 추가한 뒤 타이머를 등록합니다.
+        => setTimeout의 식별자를 ref.current에 추가합니다.
+    3-2. 나중에 실행할 함수를 예약하고 현재 실행을 계속 진행합니다.
+    3-3. 타이머가 등록되어 있다면 이미 답변을 기다리는 중이므로 전송을 중단합니다.
+        => if (replyTimeRef.current !== null) return;
+    3-4. 화면에서는 isReplying 상태를 사용합니다.
+        => readonly와 disabled에 넣습니다.
+    

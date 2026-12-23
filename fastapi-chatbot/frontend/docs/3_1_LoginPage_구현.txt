@@ -1,0 +1,173 @@
+** Login Page 개념 정리 **
+
+1. useState란
+    => 컴포넌트 상태를 관리하기 위한 hook입니다.
+    => 일반 변수와 달리 상태를 변경하면 React가 컴포넌트를 다시 렌더링하여 
+        변경된 내용을 화면에 반영합니다.
+    => 상태 값은 리렌더링 시 값을 유지합니다.
+    
+    => 기본 사용 방법
+    => const [count, setCount] = useState(0);
+    => count : 현재 상태 값
+    => setCount : 상태 변경을 요구하는 함수
+    => useState(0) : 상태의 초기값을 0으로 지정
+
+    => React에서 일반 변수의 변경은 React에 다시 렌더링해야 한다는 사실을 알려주지 않습니다.
+    => 또한 컴포넌트가 다시 실행되면 지역 변수는 다시 초기화됩니다.
+
+    => 현재 LoginPage에서의 useState
+    => values는 사용자 입력한 아이디와 비밀번호
+    => errors는 각 입력 필드의 검증 오류 메시지
+    => notice는 사용자에게 보여줄 안내 메시지
+    => 사용자가 아이디와 비밀번호를 입력하면 상태값
+    => {
+        username: "hong123",
+        password: "password123"
+        }
+    => 입력값 검증 실패하면 errors는 아래와 같은 상태
+    => {
+        password: "비밀번호는 8~128자로 입력해 주세요."
+        }
+
+
+2. handleChange
+    2-1. event.target
+        => 사용자가 input 태그에서 값을 입력하면 onChange 이벤트가 발생합니다.
+        => 이벤트가 발생하면 값으로 받은 함수가 실행되는데 이 떄 event 객체가 들어갑니다.
+        => 이 떄 event.target은 이벤트가 발생한 요소입니다.
+    
+    2-2. 구조 분해 할당
+        => const { name, value } = event.target;
+        => 객체에서 필요한 속성을 꺼내 변수로 선언하는 문법입니다.
+        => name은 해당 요소의 name 속성 값, value는 해당 요소의 현재 입력값
+    
+    2-3. 함수형 상태 업데이트
+        => setValues((current) => ({...current, [name]: value}));
+        => React에서 상태를 변경할 떄 크게 두 가지 방식이 존재합니다.
+        => 값을 직접 전달하는 방식 -> setValue(5)
+        => 함수를 전달하는 방식 -> setValue((prevState)=>{...prevState})
+        
+        => 함수형 상태 업데이트
+        => prevState는 React가 업데이트를 처리할 떄 이전 상태 값
+        => React의 상태 변경은 호출 즉시 렌더링의 상태 변수를 변경하는 방식이 아닙니다.
+        => 여러 상태 업데이트가 모아서 처리될 수도 있습니다.
+        => 하나의 함수의 본문에서 
+        { setCount(count + 1);
+        setCount(count + 1);
+        setCount(count + 1); } -> 최종 결과 1
+
+        => 하나의 함수의 본문에서
+        {setCount(p => p + 1);
+        setCount(p => p + 1);
+        setCount(p => p + 1);} -> 최종 결과 3
+
+        => 이전 상태를 기반으로 새로운 상태를 만들어야 한다면 함수형 업데이트 사용
+
+        => setErrors()가 id나 password를 수정하면 erros.username이나 errors.passwor가 빈 문자열로 변경됩니다.
+        => &&를 통해 조건부 렌더링으로 에러 표시 -> 수정 -> 해당 인풋 에러 강조 사라짐
+        => setNotice도 같은 원리입니다.
+    
+    2-4. 전개 연산자
+        => 기존 객체의 열거 가능한 자체 속성을 펼쳐서 새로운 객체에 복사하는 문법입니다.
+    
+    2-6. 계산된 속성 이름
+        => [name]: value
+        => 변수의 값을 객체의 속성 이름으로 사용하겠다는 의미입니다.
+        => 대괄호를 사용해야 제대로된 변수의 값을 속성의 이름으로 사용할 수 있습니다.
+    
+    2-7. 제어 컴포넌트
+        => React의 상태를 통해 입력값을 관리하는 방식을 제어 컴포넌트라고 합니다.
+        => 사용자가 iput에 입력 -> onChange 이벤트 발생 -> handleChange 실행 -> event.target에서 값 추출
+            -> setValues 실행 -> 새로운 상태로 업데이트 요청 -> 컴포넌트 다시 렌더링 -> value={values.username} 반영
+
+    2-8. handleSubmit의 검증 로직
+        => handleSubmit은 사용자가 로그인 버튼을 클릭하거나 폼에서 Enter를 눌러 제출할 때 실행되는 함수입니다.
+        => <form onSubmit={handleSubmit} noValidate>
+        => 전체 흐름
+        => 폼 제출 이벤트 발생 -> 기본 제출 동작 방지 -> 아이디와 비밀번호 검증 -> setErrors(nextErrors) 
+            -> 오류 존재 -> 오류 입력창에 포커스 + return으로 함수 종료
+            -> 오류 x -> 입력값 검증 성공 + 안내 메시지 출력
+        => form의 noValidate 속성은 기본 폼 유효성 검사를 비활성화 -> 현재는 검증을 직접
+
+        => const nextErrors = {}; -> 오류를 저장할 객체
+        => 바로 errors 상태에 넣지 않고 수집한 후에 업데이트
+
+        => 아이디 검증
+            -> 아이디 비어잇는지 검사 후에 비어 있지 않다면 정규 표현식으로 형식 검사합니다.
+        
+        => 비밀번호 검증
+            -> 비밀번호 비어있는지 검사 후에 길이 검사
+        
+        => Array.from(values.password).length;
+        => JS가 문자열 길이를 UTF-16 단위로 검사
+        => Array.from()은 문자열을 유니코드 코드 포인트 단위로 나눕니다.
+        => 정확한 계산 가능
+
+        => setErrors(nextErrors);   setNotice("");
+        => 수집된 오류를 상태에 반영합니다.
+
+        => const firstInvalidField = Object.keys(nextErrors)[0];
+        => Object.keys()는 객체의 속성 이름들을 배열로 반환합니다.
+        
+        => 오류가 발생한 입력창으로 포커스를 이동합니다.
+        => event.currentTarget -> 이벤트 핸들러가 등록된 form 요소
+        => .elements -> form 내부의 폼 컨트롤 모음
+        => .namedItem(firstInvalidField) -> 해당 이름이나 ID를 가진 요소 검색
+        => .focus() -> 해당 요소에 포커스 이동
+        => return 
+
+        => setNotice("입력 검증이 완료되었습니다. 아직 로그인 API는 연결되지 않았습니다.",);
+        => 검증 성공 시 안내 메시지 출력합니다.
+
+
+3. input의 속성 값
+
+    3-1. id
+        => HTML 문서에서 특정 요소를 식별하기 위한 고유한 이름입니다.
+        => label과 input을 연결하기 위해 사용합니다.
+        => label의 htmlfor, input의 id가 일치하면 라벨 클릭 -> 인풋 포커스
+    
+    3-2. name
+        => 입력 요소의 이름을 지정하는 속성
+        => HTML 폼을 통해 데이터를 제출할 때 데이터의 키
+        => 현재 코드에서는 어떤 입력창에서 이벤트가 발생했는지 구분하기 위해 사용합니다.
+    
+    3-3. type
+        => 입력창의 종류와 기본 동작을 지정하는 속성입니다.
+    
+    3-4. placeholder
+        => 입력창에 값이 없을 때 표시되는 안내 문구
+    
+    3-5. required
+        => 해당 입력창을 필수 입력 항목으로 지정하는 HTML 속성입니다.
+        => 일반적으로 required가 지정된 입력창이 비어 있다면 브라우저가 폼 제출을 막고 기본 오류 메시지를 표시합니다.
+        => <form onSubmit={handleSubmit} noValidate>
+        => noValidate는 브라우저의 기본 유효성 검사를 비활성화하는 속성
+        => required가 존재하더라도 브라우저가 제출을 막지 않습니다. -> 직접 작성한 handleSubmit의 검증 로직이 실행
+    
+    3-6. autoComplete
+        => 브라우저에게 해당 입력창에 어떤 종류의 데이터가 입력되는지 알려주는 속성
+        => 브라우저는 이를 참고해서 이전에 저장된 정보를 자동으로 입력하거나 추천할 수 있습니다.
+        => autoComplete="username" -> 사용자 아이디
+    
+    3-7. autoCapitalize="none"
+        => 모바일 기기 등에서 문자를 입력할 때 자동으로 대문자로 변환하는 기능을 제어하는 속성
+        => 자동 대문자 변환 x
+    
+    3-8. spellCheck={false}
+        => 브라우저의 맞춤법 검사 기능을 사용할 것인지 지정하는 속성
+    
+    3-9. value
+        => 입력창에 표시될 값을 지정하는 속성
+        => React의 상태를 입력창의 값으로 사용
+    
+    3-10. onChange
+        => 사용자가 입력창의 값을 변경할 때 실행할 함수를 지정하는 이벤트 속성
+    
+    3-11. aria-invalid={Boolean(errors.username)}
+        => 현재 입력값이 유효하지 않은 상태인지를 보조 기술에 알려주는 속성
+        => 입력창의 오류 상태를 전달합니다.
+    
+    3-12. aria-describedby
+        => 해당 입력창을 설명하는 다른 HTML 요소가 무엇인지를 지정하는 속성
+        => 입력창의 설명 요소를 연결한 것입니다.
