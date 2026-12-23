@@ -1,11 +1,22 @@
 """공통 성공/오류 응답 (docs/api-contracts/schemas/common 계약)."""
 
+from datetime import datetime, timezone
 from enum import Enum
-from typing import Generic, Literal, TypeVar
+from typing import Annotated, Generic, Literal, TypeVar
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, PlainSerializer
 
 T = TypeVar("T")
+
+
+def _to_utc_string(value: datetime) -> str:
+    # SQLite에서 읽은 시간대 없는 값은 UTC로 간주한다.
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+UtcDatetime = Annotated[datetime, PlainSerializer(_to_utc_string, return_type=str)]
 
 
 class ErrorCode(str, Enum):
