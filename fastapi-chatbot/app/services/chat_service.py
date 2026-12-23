@@ -58,3 +58,11 @@ def send_question(chats, ai, user_id: int, question: str, request_id: str):
         "db_save_success request_id=%s user_id=%s chat_id=%s", request_id, user_id, chat.id
     )
     return chat
+
+
+def list_chats(chats, user_id: int, limit: int, before_id: int | None):
+    """최신순 기록과 다음 커서를 반환한다. 하나 더 조회해 다음 페이지 유무를 판단한다."""
+    rows = chats.get_user_chats(user_id, limit + 1, before_id)
+    items = rows[:limit]
+    next_cursor = items[-1].id if len(rows) > limit else None
+    return items, next_cursor
