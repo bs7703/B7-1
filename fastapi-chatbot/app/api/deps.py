@@ -1,11 +1,13 @@
 """라우터에서 사용하는 의존성."""
 
+from uuid import uuid4
+
 from fastapi import Cookie, Depends, Request
 
 from app.core.config import settings
 from app.core.exceptions import ForbiddenError
-from app.repositories import session_repository, user_repository
-from app.services import auth_service
+from app.repositories import chat_repository, session_repository, user_repository
+from app.services import ai_service, auth_service
 
 SESSION_COOKIE = "session_id"
 
@@ -29,6 +31,19 @@ def get_user_repository():
 
 def get_session_repository():
     return session_repository
+
+
+def get_chat_repository():
+    return chat_repository
+
+
+def get_ai_service():
+    return ai_service
+
+
+def get_request_id(request: Request) -> str:
+    # D의 request-ID 미들웨어가 값을 넣으면 그것을 사용한다.
+    return getattr(request.state, "request_id", None) or str(uuid4())
 
 
 def get_current_user(
