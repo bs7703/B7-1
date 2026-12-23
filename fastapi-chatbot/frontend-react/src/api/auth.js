@@ -1,10 +1,15 @@
 import { ApiError, request } from "./client.js";
-import { clearMockSession, readMockSession, saveMockSession } from "./mockSession.js";
+import {
+  clearMockSession,
+  readMockSession,
+  saveMockSession,
+} from "./mockSession.js";
 import { isRegisteredUser, isRegisterSuccess } from "./registerResponse.js";
 
 // Mock responses require an explicit development setting; production uses the server.
 export const isMockAuth =
-  import.meta.env?.DEV === true && import.meta.env.VITE_USE_MOCK_AUTH === "true";
+  import.meta.env?.DEV === true &&
+  import.meta.env.VITE_USE_MOCK_AUTH === "true";
 
 function validateUser(user) {
   if (

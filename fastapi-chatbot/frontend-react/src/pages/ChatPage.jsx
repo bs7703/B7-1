@@ -8,7 +8,6 @@ import useLogout from "../hooks/useLogout.js";
 import { isMockChat } from "../api/chat.js";
 
 export default function ChatPage() {
-
   const user = useLoaderData();
   const navigate = useNavigate();
   const { handleLogout, isLoggingOut, logoutError } = useLogout({
@@ -16,12 +15,21 @@ export default function ChatPage() {
   });
 
   const {
-    messages, draft, setDraft, sendMessage, isReplying,
-    validationError, requestError, failedRequest, retryMessage, cancelReply,
+    messages,
+    draft,
+    setDraft,
+    sendMessage,
+    isReplying,
+    validationError,
+    requestError,
+    failedRequest,
+    retryMessage,
+    cancelReply,
   } = useChat({
-    onUnauthorized: () => navigate("/login", { replace: true, state: { sessionExpired: true } }),
+    onUnauthorized: () =>
+      navigate("/login", { replace: true, state: { sessionExpired: true } }),
   });
-    
+
   const messageAreaRef = useRef(null);
 
   useEffect(() => {
@@ -50,25 +58,32 @@ export default function ChatPage() {
             </div>
             <button
               type="button"
-              onClick={() => { cancelReply(); void handleLogout(); }}
+              onClick={() => {
+                cancelReply();
+                void handleLogout();
+              }}
               disabled={isLoggingOut}
               className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-blue-400 transition hover:border-blue-400 hover:text-blue-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 disabled:cursor-wait disabled:opacity-60"
             >
               {isLoggingOut ? "로그아웃 중…" : "로그아웃"}
             </button>
           </div>
-          <p className="mt-3 text-sm text-slate-400">{user.username}님과의 대화</p>
+          <p className="mt-3 text-sm text-slate-400">
+            {user.username}님과의 대화
+          </p>
           {isMockAuth && (
             <p
               role="status"
               className="mt-4 break-words rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-sm text-amber-200"
             >
-              {user.username}님의 모의 로그인에 성공했습니다. 실제 인증
-              세션은 생성되지 않았습니다.
+              {user.username}님의 모의 로그인에 성공했습니다. 실제 인증 세션은
+              생성되지 않았습니다.
             </p>
           )}
           {logoutError && (
-            <p role="alert" className="mt-3 text-sm text-rose-300">{logoutError}</p>
+            <p role="alert" className="mt-3 text-sm text-rose-300">
+              {logoutError}
+            </p>
           )}
         </header>
 
@@ -92,15 +107,33 @@ export default function ChatPage() {
             {isReplying ? "AI가 답변을 작성하고 있습니다…" : ""}
           </p>
           {isReplying && (
-            <button type="button" onClick={cancelReply} className="mt-3 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-400">
+            <button
+              type="button"
+              onClick={cancelReply}
+              className="mt-3 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-400"
+            >
               요청 취소
             </button>
           )}
           {requestError && (
             <div className="mt-4 rounded-xl border border-rose-400/20 bg-rose-400/10 p-4 text-sm text-rose-200">
               <p role="alert">{requestError.message}</p>
-              {requestError.uncertain && <p className="mt-2">서버에서는 이미 처리되었을 수 있습니다. 다시 전송하면 중복 저장될 수 있습니다.</p>}
-              {failedRequest && <button type="button" onClick={retryMessage} disabled={isReplying || isLoggingOut} className="mt-3 rounded-lg border border-rose-300/40 px-3 py-2 focus-visible:outline-2 focus-visible:outline-rose-300 disabled:opacity-60">같은 질문 다시 전송</button>}
+              {requestError.uncertain && (
+                <p className="mt-2">
+                  서버에서는 이미 처리되었을 수 있습니다. 다시 전송하면 중복
+                  저장될 수 있습니다.
+                </p>
+              )}
+              {failedRequest && (
+                <button
+                  type="button"
+                  onClick={retryMessage}
+                  disabled={isReplying || isLoggingOut}
+                  className="mt-3 rounded-lg border border-rose-300/40 px-3 py-2 focus-visible:outline-2 focus-visible:outline-rose-300 disabled:opacity-60"
+                >
+                  같은 질문 다시 전송
+                </button>
+              )}
             </div>
           )}
         </section>

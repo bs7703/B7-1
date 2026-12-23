@@ -9,9 +9,15 @@ export class ApiError extends Error {
 
 export async function request(
   path,
-  { body, timeoutMs = 10000, expectedStatus, validateResponse, signal, ...options } = {},
+  {
+    body,
+    timeoutMs = 10000,
+    expectedStatus,
+    validateResponse,
+    signal,
+    ...options
+  } = {},
 ) {
-
   const controller = new AbortController();
 
   let abortCode;
@@ -32,25 +38,22 @@ export async function request(
       ...options,
 
       credentials: "same-origin",
-      
+
       headers: {
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
         ...options.headers,
       },
 
       body: body === undefined ? undefined : JSON.stringify(body),
-      
+
       signal: controller.signal,
     });
 
     let payload;
 
     try {
-
       payload = await response.json();
-
     } catch (error) {
-
       if (controller.signal.aborted) throw error;
 
       throw new ApiError(
@@ -58,20 +61,17 @@ export async function request(
         "INVALID_RESPONSE",
         response.status,
       );
-
     }
 
     if (controller.signal.aborted) throw controller.signal.reason;
 
     if (!response.ok || payload?.success !== true) {
-
       throw new ApiError(
         payload?.error?.message ||
           "요청을 처리하지 못했습니다. 다시 시도해 주세요.",
         payload?.error?.code || "INVALID_RESPONSE",
         response.status,
       );
-
     }
 
     if (
@@ -86,9 +86,7 @@ export async function request(
     }
 
     return payload.data;
-
   } catch (error) {
-
     if (controller.signal.aborted) {
       throw new ApiError(
         abortCode === "REQUEST_ABORTED"
@@ -104,7 +102,6 @@ export async function request(
       "서버에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도해 주세요.",
       "NETWORK_ERROR",
     );
-
   } finally {
     clearTimeout(timeout);
     signal?.removeEventListener("abort", handleAbort);

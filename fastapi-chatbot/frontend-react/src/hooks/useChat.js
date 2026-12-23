@@ -32,18 +32,42 @@ export default function useChat({ onUnauthorized } = {}) {
     setIsReplying(true);
     setRequestError(null);
     setFailedRequest(null);
-    setMessages((current) => messageId
-      ? current.map((message) => message.id === id ? { ...message, status: "pending" } : message)
-      : [...current, { id, role: "user", content: question, status: "pending" }]);
+    setMessages((current) =>
+      messageId
+        ? current.map((message) =>
+            message.id === id ? { ...message, status: "pending" } : message,
+          )
+        : [
+            ...current,
+            { id, role: "user", content: question, status: "pending" },
+          ],
+    );
 
     try {
-      const chat = await sendQuestion({ question }, { signal: controller.signal });
+      const chat = await sendQuestion(
+        { question },
+        { signal: controller.signal },
+      );
       if (requestRef.current !== controller) return;
       setMessages((current) => [
-        ...current.map((message) => message.id === id
-          ? { ...message, content: chat.question, status: "sent", chatId: chat.chat_id, createdAt: chat.created_at }
-          : message),
-        { id: crypto.randomUUID(), role: "assistant", content: chat.answer, chatId: chat.chat_id, createdAt: chat.created_at },
+        ...current.map((message) =>
+          message.id === id
+            ? {
+                ...message,
+                content: chat.question,
+                status: "sent",
+                chatId: chat.chat_id,
+                createdAt: chat.created_at,
+              }
+            : message,
+        ),
+        {
+          id: crypto.randomUUID(),
+          role: "assistant",
+          content: chat.answer,
+          chatId: chat.chat_id,
+          createdAt: chat.created_at,
+        },
       ]);
     } catch (error) {
       if (requestRef.current !== controller) return;
@@ -52,12 +76,23 @@ export default function useChat({ onUnauthorized } = {}) {
         return;
       }
       const cancelled = error.code === "REQUEST_ABORTED";
-      setMessages((current) => current.map((message) => message.id === id
-        ? { ...message, status: cancelled ? "cancelled" : "failed" }
-        : message));
+      setMessages((current) =>
+        current.map((message) =>
+          message.id === id
+            ? { ...message, status: cancelled ? "cancelled" : "failed" }
+            : message,
+        ),
+      );
       setRequestError({
-        message: error.message || "답변을 받지 못했습니다. 잠시 후 다시 시도해 주세요.",
-        uncertain: ["REQUEST_ABORTED", "REQUEST_TIMEOUT", "NETWORK_ERROR", "INVALID_RESPONSE"].includes(error.code),
+        message:
+          error.message ||
+          "답변을 받지 못했습니다. 잠시 후 다시 시도해 주세요.",
+        uncertain: [
+          "REQUEST_ABORTED",
+          "REQUEST_TIMEOUT",
+          "NETWORK_ERROR",
+          "INVALID_RESPONSE",
+        ].includes(error.code),
       });
       setFailedRequest({ question, messageId: id });
     } finally {
@@ -93,7 +128,15 @@ export default function useChat({ onUnauthorized } = {}) {
   }
 
   return {
-    messages, draft, setDraft, sendMessage, isReplying,
-    validationError, requestError, failedRequest, retryMessage, cancelReply,
+    messages,
+    draft,
+    setDraft,
+    sendMessage,
+    isReplying,
+    validationError,
+    requestError,
+    failedRequest,
+    retryMessage,
+    cancelReply,
   };
 }

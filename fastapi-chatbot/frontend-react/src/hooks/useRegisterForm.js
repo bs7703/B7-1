@@ -8,7 +8,6 @@ function passwordConfirmError({ password, passwordConfirm }) {
 }
 
 export default function useRegisterForm({ onSuccess }) {
-
   const [values, setValues] = useState({
     username: "",
     password: "",
@@ -61,7 +60,6 @@ export default function useRegisterForm({ onSuccess }) {
     setRequestError("");
   }
 
-
   function handleConfirmBlur() {
     if (submittingRef.current) return;
     setConfirmTouched(true);
@@ -71,9 +69,7 @@ export default function useRegisterForm({ onSuccess }) {
     }));
   }
 
-
   async function handleSubmit(event) {
-
     event.preventDefault();
 
     if (submittingRef.current) return;
@@ -89,7 +85,6 @@ export default function useRegisterForm({ onSuccess }) {
         "아이디는 영문, 숫자, 밑줄(_)로 3~30자 입력해 주세요.";
     }
 
-    
     const passwordLength = Array.from(values.password).length;
     if (!values.password) {
       nextErrors.password = "비밀번호를 입력해 주세요.";
@@ -114,7 +109,6 @@ export default function useRegisterForm({ onSuccess }) {
     setIsSubmitting(true);
 
     try {
-
       const user = await register({
         username: values.username,
         password: values.password,
@@ -129,11 +123,9 @@ export default function useRegisterForm({ onSuccess }) {
       }));
 
       setConfirmTouched(false);
-      
+
       onSuccess(user);
-
     } catch (error) {
-
       if (!activeRef.current) return;
 
       if (error.code === "USERNAME_EXISTS") {
@@ -144,7 +136,6 @@ export default function useRegisterForm({ onSuccess }) {
           error.message || "회원가입에 실패했습니다. 다시 시도해 주세요.",
         );
       }
-
     } finally {
       submittingRef.current = false;
       if (activeRef.current) setIsSubmitting(false);

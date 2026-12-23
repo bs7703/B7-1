@@ -1,6 +1,10 @@
 export default function MessageList({ messages }) {
   if (!messages.length) {
-    return <p className="py-12 text-center text-sm text-slate-400">궁금한 내용을 입력해 대화를 시작해 보세요.</p>;
+    return (
+      <p className="py-12 text-center text-sm text-slate-400">
+        궁금한 내용을 입력해 대화를 시작해 보세요.
+      </p>
+    );
   }
   return (
     <ol className="space-y-6">
@@ -29,7 +33,11 @@ export default function MessageList({ messages }) {
               </p>
               {isUser && message.status && message.status !== "sent" && (
                 <p className="mt-2 text-right text-xs text-slate-400">
-                  {message.status === "pending" ? "답변 대기 중" : message.status === "cancelled" ? "요청 취소됨" : "응답 실패"}
+                  {message.status === "pending"
+                    ? "답변 대기 중"
+                    : message.status === "cancelled"
+                      ? "요청 취소됨"
+                      : "응답 실패"}
                 </p>
               )}
             </div>

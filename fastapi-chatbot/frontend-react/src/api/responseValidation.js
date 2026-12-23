@@ -28,4 +28,3 @@ export function isUtcDateTime(value) {
     second <= 59
   );
 }
-
