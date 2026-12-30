@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    margin: 0;
+    font-family: Arial, "Noto Sans KR", sans-serif;
+  }
+}

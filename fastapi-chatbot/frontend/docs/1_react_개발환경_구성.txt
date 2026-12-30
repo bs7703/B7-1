@@ -1,0 +1,31 @@
+1. 작업 브랜치 만들기
+    => git switch -c feature/frontend-auth-chat
+
+
+2. Node.js와 npm 확인하기
+    => 버전 나오면 성공
+
+
+3. 기존 frontend를 보존하면서 React 프로젝트 생성하기
+    => cd .\fastapi-chatbot
+    => npm create vite@latest frontend-react -- --template react
+    => cd .\frontend-react
+    => npm install
+    => npm run dev
+
+
+4. 빌드와 코드 검사
+    => npm run build
+    => npm run lint
+
+
+5. 변경 내용 추가하고 확인
+    => git diff -- ../.gitignore
+    => git add ../.gitignore .
+    => git diff --cached --stat
+    => git status
+    => 추가된 파일에 node_modules, dist, .env는 포함되면 안됩니다.
+
+
+6. 이상이 없다면 첫 커밋
+    => git commit -m "chore: React JavaScript 개발 환경 구성"

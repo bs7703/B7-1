@@ -1,0 +1,67 @@
+1. 라우터 설정 및 개념
+    => npm install react-router
+    => router.jsx에서 createBrowserRouter로 경로와 대응되는 컴포넌트 설정
+    => main.jsx RouterProvider를 통해 router 연결
+    
+    1-1. React Router는 브라우저 주소에 따라 어떤 React 화면을
+        보여줄지 결정하고, 화면 이동과 데이터 처리를 연결하는 도구입니다.
+    
+    1-2. React-Router가 필요한 이유
+        => React 앱은 처음에 HTML + JS를 받아서 실행합니다.
+        => 이후 React가 화면을 바꾸는 SPA 방식으로 동작합니다.
+        => 이때 주소와 컴포넌트를 연결하고, 주소 변경을 감지하는 역할
+            을 React Router가 담당합니다.
+        => 페이지 교체 == 현재 화면의 컴포넌트를 교체
+    
+    1-3. 지금 작성한 코드의 전체 흐름
+        => 브라우저에서 /login 접속
+        => main.jsx 실행 
+        => RouterProvider가 router 사용
+        => router.jsx에서 /login 경로 선택
+        => LoginPage 컴포넌트 표시
+    
+    1-4. 각 파일의 역할
+        => main.jsx -> React 앱을 브라우저에 연결
+        => rotuer.jsx -> 주소와 페이지, 데이터 처리 규칙 정의
+        => Pages의 파일들 -> 실제 화면 구성
+    
+    1-5. createBrowserRouter
+        => 배열을 받아서 라우터 객체를 만듭니다.
+        => 배열은 객체를 받고 객체 하나하나가 경로에 대한 설정입니다.
+        {
+        path: '/login',
+        Component: LoginPage,
+        } -> 브라우저 URL 경로가 /login이면 LoginPage 컴포넌트를 표시
+        => http://localhost:5173/login
+        => /login 부분이 위 설정의 path와 연결됩니다.
+        
+        => createBrowserRouter는 브라우저 방문 기록 기능을 사용합니다.
+        => URL 이동 + 뒤로 가기 + 앞으로 가기에도 대응합니다.
+
+        => createBrowserRouter에 의해 만든 router 객체는 최상위에서
+            한 번만 생성합니다. -> 컴포넌트 렌더링마다 새로 만들지 x
+        
+        => component와 element의 차이
+        {
+            path : "...",
+            // element | Component
+        }
+        => 컴포넌트는 컴포넌트 자체, element는 이미 작성한 JSX 요소
+
+    1-6. RouterProvider
+        => createBrowserRouter로 만든 router 객체를 react 앱에 연결
+        => RouterProvider는 현재 주소에 맞는 화면 표시하고, 하위 컴포넌트가
+            Link, useNavigate 같은 라우터 기능을 사용할 수 있도록 필요한
+            정보룰 제공합니다.
+                
+
+
+2. Tailwind 설정 및 개념
+    => npm install tailwindcss @tailwindcss/vite
+    => vite.config.js
+    => import tailwindcss from '@tailwindcss/vite'
+    => plugins 배열에서 tailwindcss() 추가
+    => index.css
+    => @import "tailwindcss"
+    => main.jsx에서 import './index.css'
+    => 테일윈드 사이트에서 올바른 CSS 사용
